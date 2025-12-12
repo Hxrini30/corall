@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Coral Research Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="full.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.15.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-water"></i>
+                <span>Coral AI Research</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#home" class="nav-link active" data-page="home">Home</a></li>
+                    <li><a href="#upload" class="nav-link" data-page="upload">Upload Data</a></li>
+                    <li><a href="#processing" class="nav-link" data-page="processing">Preprocessing</a></li>
+                    <li><a href="#annotation" class="nav-link" data-page="annotation">Annotation</a></li>
+                    <li><a href="#analysis" class="nav-link" data-page="analysis">Analysis</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                <button class="btn btn-primary" id="login-btn"><i class="fas fa-user"></i> Sign In</button>
+                <button class="btn btn-secondary" id="register-btn">Register</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Home Page -->
+        <section id="home" class="page active">
+            <div class="hero">
+                <h1>AI-Powered Coral Research Platform</h1>
+                <p>Advanced machine learning tools for coral reef analysis, classification, and conservation. Upload, process, and analyze coral images with state-of-the-art algorithms.</p>
+                <button class="btn btn-primary start-btn">
+                    <i class="fas fa-upload"></i> Get Started
+                </button>
+            </div>
+            
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>ML-Powered Denoising</h3>
+                    <p>Advanced neural networks for removing underwater noise and artifacts while preserving coral details.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-magic"></i>
+                    </div>
+                    <h3>Smart Enhancement</h3>
+                    <p>AI algorithms for color correction, contrast enhancement, and detail recovery in underwater images.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <h3>Automated Classification</h3>
+                    <p>Deep learning models for identifying coral species, health status, and population density.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Upload Page -->
+        <section id="upload" class="page">
+            <h2><i class="fas fa-upload"></i> Upload Coral Images</h2>
+            <div class="upload-section">
+                <div class="upload-options">
+                    <div class="upload-option" id="upload-desktop">
+                        <i class="fas fa-desktop"></i>
+                        <h3>Desktop Upload</h3>
+                        <p>Upload from your computer</p>
+                    </div>
+                    
+                    <div class="upload-option" id="upload-camera">
+                        <i class="fas fa-camera"></i>
+                        <h3>Camera Capture</h3>
+                        <p>Use your webcam or connected camera</p>
+                    </div>
+                    
+                    <div class="upload-option" id="upload-api">
+                        <i class="fas fa-database"></i>
+                        <h3>Open Source Data</h3>
+                        <p>Import from research databases</p>
+                    </div>
+                </div>
+                
+                <input type="file" id="file-input" accept="image/*,.jpg,.jpeg,.png,.tiff" multiple style="display: none;">
+                
+                <div class="camera-container" id="camera-container" style="display: none; margin-top: 2rem;">
+                    <div class="video-wrapper">
+                        <video id="camera-feed" autoplay playsinline></video>
+                    </div>
+                    <div class="camera-controls">
+                        <button class="btn btn-primary" id="capture-btn"><i class="fas fa-camera"></i> Capture</button>
+                        <button class="btn btn-secondary" id="stop-camera"><i class="fas fa-stop"></i> Stop Camera</button>
+                    </div>
+                </div>
+                
+                <div class="api-upload" id="api-upload" style="display: none; margin-top: 2rem;">
+                    <select id="api-source" class="api-select">
+                        <option value="">Select Data Source</option>
+                        <option value="noaa">NOAA Coral Reef Watch</option>
+                        <option value="nasa">NASA Ocean Color</option>
+                        <option value="reeflife">Reef Life Survey</option>
+                        <option value="gbif">GBIF Coral Data</option>
+                    </select>
+                    <button class="btn btn-primary" id="fetch-data"><i class="fas fa-download"></i> Fetch Data</button>
+                </div>
+                
+                <div class="loading" id="upload-loading">
+                    <div class="spinner"></div>
+                    <p>Processing images...</p>
+                </div>
+                
+                <div class="status-message" id="upload-status"></div>
+                
+                <h3 style="margin-top: 2rem;">Uploaded Images</h3>
+                <div class="image-gallery" id="image-gallery">
+                    <div class="no-images">
+                        <i class="fas fa-images" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <p>No images uploaded yet</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Processing Page -->
+        <section id="processing" class="page">
+            <h2><i class="fas fa-cogs"></i> Image Preprocessing</h2>
+            <div class="processing-container">
+                <div class="processing-sidebar">
+                    <h3><i class="fas fa-filter"></i> Denoising Filters</h3>
+                    <div class="algorithm-list">
+                        <div class="algorithm-item active" data-algorithm="median" data-type="denoise">
+                            <i class="fas fa-window-minimize"></i> Median Filter
+                            <span class="algorithm-desc">Removes salt & pepper noise</span>
+                        </div>
+                        <div class="algorithm-item" data-algorithm="bilateral" data-type="denoise">
+                            <i class="fas fa-sync-alt"></i> Bilateral Filter
+                            <span class="algorithm-desc">Edge-preserving smoothing</span>
+                        </div>
+                        <div class="algorithm-item" data-algorithm="nlm" data-type="denoise">
+                            <i class="fas fa-project-diagram"></i> Non-Local Means
+                            <span class="algorithm-desc">Advanced noise reduction</span>
+                        </div>
+                        <div class="algorithm-item" data-algorithm="wavelet" data-type="denoise">
+                            <i class="fas fa-wave-square"></i> Wavelet Denoising
+                            <span class="algorithm-desc">Frequency-based filtering</span>
+                        </div>
+                        <div class="algorithm-item" data-algorithm="deepdenoise" data-type="denoise">
+                            <i class="fas fa-brain"></i> Deep Learning Denoise
+                            <span class="algorithm-desc">Neural network approach</span>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 2rem;"><i class="fas fa-magic"></i> Enhancement Algorithms</h3>
+                    <div class="algorithm-list">
+                        <div class="algorithm-item" data-algorithm="clahe" data-type="enhance">
+                            <i class="fas fa-chart-bar"></i> CLAHE
+                            <span class="algorithm-desc">Contrast enhancement</span>
+                        </div>
+                        <div class="algorithm-item" data-algorithm="retinex" data-type="enhance">
+                            <i class="fas fa-sun"></i> Retinex Theory
+                            <span class="algorithm-desc">Color consistency</span>
+                        </div>
+                        <div class="algorithm-item" data-algorithm="fusion" data-type="enhance">
+                            <i class="fas fa-layer-group"></i> Multi-scale Fusion
+                            <span class="algorithm-desc">Detail enhancement</span>
+                        </div>
+                        <div class="algorithm-item" data-algorithm="gan" data-type="enhance">
+                            <i class="fas fa-robot"></i> GAN Enhancement
+                            <span class="algorithm-desc">AI-based enhancement</span>
+                        </div>
+                        <div class="algorithm-item" data-algorithm="uwcnn" data-type="enhance">
+                            <i class="fas fa-water"></i> UWCNN Model
+                            <span class="algorithm-desc">Underwater specific</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 2rem;" id="apply-processing">
+                        <i class="fas fa-play"></i> Apply Processing
+                    </button>
+                    <button class="btn btn-secondary" style="width: 100%; margin-top: 1rem;" id="reset-processing">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+                
+                <div class="processing-workspace">
+                    <div class="image-comparison">
+                        <div class="comparison-box">
+                            <img id="original-image" src="" alt="Original">
+                            <div class="comparison-label">Original Image</div>
+                        </div>
+                        <div class="comparison-box">
+                            <canvas id="processed-canvas"></canvas>
+                            <div class="comparison-label">Processed Image</div>
+                        </div>
+                    </div>
+                    
+                    <div class="loading" id="processing-loading">
+                        <div class="spinner"></div>
+                        <p>Running AI algorithms...</p>
+                    </div>
+                    
+                    <div class="status-message" id="processing-status"></div>
+                    
+                    <div class="parameters-panel">
+                        <h3>Processing Parameters</h3>
+                        <div class="parameter-grid">
+                            <div class="parameter-item">
+                                <label>Noise Level <span id="noise-value">5</span></label>
+                                <input type="range" id="noise-level" min="1" max="10" value="5" class="param-slider">
+                            </div>
+                            <div class="parameter-item">
+                                <label>Enhancement Strength <span id="enhance-value">5</span></label>
+                                <input type="range" id="enhance-strength" min="1" max="10" value="5" class="param-slider">
+                            </div>
+                            <div class="parameter-item">
+                                <label>Detail Preservation <span id="detail-value">5</span></label>
+                                <input type="range" id="detail-preservation" min="1" max="10" value="5" class="param-slider">
+                            </div>
+                            <div class="parameter-item">
+                                <label>Color Correction</label>
+                                <select id="color-correction" class="param-select">
+                                    <option value="auto">Auto</option>
+                                    <option value="whitebalance">White Balance</option>
+                                    <option value="redcomp">Red Compensation</option>
+                                    <option value="histogram">Histogram Matching</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Annotation Page -->
+        <section id="annotation" class="page">
+            <h2><i class="fas fa-draw-polygon"></i> Coral Annotation & Classification</h2>
+            <div class="annotation-container">
+                <div class="tool-palette">
+                    <h3>Annotation Tools</h3>
+                    <button class="tool-button active" data-tool="select">
+                        <i class="fas fa-mouse-pointer"></i> Select
+                    </button>
+                    <button class="tool-button" data-tool="rectangle">
+                        <i class="fas fa-square"></i> Rectangle
+                    </button>
+                    <button class="tool-button" data-tool="polygon">
+                        <i class="fas fa-draw-polygon"></i> Polygon
+                    </button>
+                    <button class="tool-button" data-tool="freehand">
+                        <i class="fas fa-pen"></i> Freehand
+                    </button>
+                    
+                    <div class="tool-options" id="tool-options" style="margin-top: 1rem; display: none;">
+                        <div class="option-item">
+                            <label>Brush Size</label>
+                            <input type="range" id="brush-size" min="1" max="20" value="5">
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 2rem;">Coral Types</h3>
+                    <div class="coral-types">
+                        <div class="coral-type active" data-type="staghorn" style="background: linear-gradient(135deg, #ff6b8b, #ff4757);">
+                            <i class="fas fa-tree"></i> Staghorn
+                        </div>
+                        <div class="coral-type" data-type="brain" style="background: linear-gradient(135deg, #ff9a3c, #ff7a00);">
+                            <i class="fas fa-brain"></i> Brain
+                        </div>
+                        <div class="coral-type" data-type="elkhorn" style="background: linear-gradient(135deg, #3ddc97, #2ecc71);">
+                            <i class="fas fa-pagelines"></i> Elkhorn
+                        </div>
+                        <div class="coral-type" data-type="mushroom" style="background: linear-gradient(135deg, #9c89b8, #8a7ab8);">
+                            <i class="fas fa-umbrella"></i> Mushroom
+                        </div>
+                        <div class="coral-type" data-type="leaf" style="background: linear-gradient(135deg, #4dabf7, #1a73e8);">
+                            <i class="fas fa-leaf"></i> Leaf
+                        </div>
+                        <div class="coral-type" data-type="other" style="background: linear-gradient(135deg, #95a5a6, #7f8c8d);">
+                            <i class="fas fa-question"></i> Other
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 2rem;" id="auto-annotate">
+                        <i class="fas fa-robot"></i> Auto-Annotate
+                    </button>
+                    <button class="btn btn-secondary" style="width: 100%; margin-top: 1rem;" id="clear-annotations">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                </div>
+                
+                <div class="annotation-workspace">
+                    <div class="annotation-canvas-container">
+                        <canvas id="annotation-canvas"></canvas>
+                        <div class="canvas-overlay" id="canvas-overlay"></div>
+                    </div>
+                    
+                    <div class="annotation-controls">
+                        <button class="btn btn-primary" id="save-annotation">
+                            <i class="fas fa-save"></i> Save Annotation
+                        </button>
+                        <button class="btn btn-secondary" id="export-annotation">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                    
+                    <div class="loading" id="annotation-loading">
+                        <div class="spinner"></div>
+                        <p>Running AI classification...</p>
+                    </div>
+                    
+                    <div class="status-message" id="annotation-status"></div>
+                </div>
+                
+                <div class="annotation-sidebar">
+                    <h3>Annotation List</h3>
+                    <div class="annotation-list" id="annotation-list">
+                        <div class="empty-list">
+                            <i class="fas fa-tags" style="font-size: 2rem; color: #ccc; margin-bottom: 1rem;"></i>
+                            <p>No annotations yet</p>
+                        </div>
+                    </div>
+                    
+                    <div class="annotation-stats">
+                        <h3>Statistics</h3>
+                        <div class="stat-item">
+                            <span class="stat-label">Total Annotations:</span>
+                            <span class="stat-value" id="total-annotations">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Coral Coverage:</span>
+                            <span class="stat-value" id="coral-coverage">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analysis Page -->
+        <section id="analysis" class="page">
+            <h2><i class="fas fa-chart-bar"></i> Coral Analysis & Results</h2>
+            <div class="analysis-container">
+                <div class="analysis-controls">
+                    <div class="control-group">
+                        <h3>Analysis Type</h3>
+                        <div class="analysis-options">
+                            <button class="analysis-option active" data-analysis="population">
+                                <i class="fas fa-chart-pie"></i> Population Count
+                            </button>
+                            <button class="analysis-option" data-analysis="classification">
+                                <i class="fas fa-project-diagram"></i> Family Classification
+                            </button>
+                            <button class="analysis-option" data-analysis="health">
+                                <i class="fas fa-heartbeat"></i> Health Assessment
+                            </button>
+                            <button class="analysis-option" data-analysis="density">
+                                <i class="fas fa-map"></i> Density Map
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="run-analysis">
+                        <i class="fas fa-play"></i> Run Analysis
+                    </button>
+                </div>
+                
+                <div class="analysis-results">
+                    <div class="loading" id="analysis-loading">
+                        <div class="spinner"></div>
+                        <p>Analyzing coral data...</p>
+                    </div>
+                    
+                    <div class="status-message" id="analysis-status"></div>
+                    
+                    <!-- Population Analysis Results -->
+                    <div class="result-section active" id="population-results">
+                        <h3>Population Analysis</h3>
+                        <div class="results-grid">
+                            <div class="result-card">
+                                <div class="result-icon">
+                                    <i class="fas fa-fish"></i>
+                                </div>
+                                <div class="result-value" id="total-corals">0</div>
+                                <div class="result-label">Total Corals</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div class="result-value" id="coral-density">0/m²</div>
+                                <div class="result-label">Density</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-icon">
+                                    <i class="fas fa-ruler-combined"></i>
+                                </div>
+                                <div class="result-value" id="avg-size">0 cm</div>
+                                <div class="result-label">Avg Size</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-icon">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                                <div class="result-value" id="coverage-percent">0%</div>
+                                <div class="result-label">Coverage</div>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <canvas id="population-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Classification Results -->
+                    <div class="result-section" id="classification-results">
+                        <h3>Family Classification</h3>
+                        <div class="classification-results">
+                            <div class="classification-chart">
+                                <canvas id="classification-chart"></canvas>
+                            </div>
+                            <div class="classification-list">
+                                <h4>Detected Families</h4>
+                                <div class="family-list" id="family-list">
+                                    <!-- Families will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Health Assessment Results -->
+                    <div class="result-section" id="health-results">
+                        <h3>Health Assessment</h3>
+                        <div class="health-grid">
+                            <div class="health-card healthy">
+                                <div class="health-value" id="healthy-percent">0%</div>
+                                <div class="health-label">Healthy</div>
+                            </div>
+                            <div class="health-card stressed">
+                                <div class="health-value" id="stressed-percent">0%</div>
+                                <div class="health-label">Stressed</div>
+                            </div>
+                            <div class="health-card bleached">
+                                <div class="health-value" id="bleached-percent">0%</div>
+                                <div class="health-label">Bleached</div>
+                            </div>
+                            <div class="health-card dead">
+                                <div class="health-value" id="dead-percent">0%</div>
+                                <div class="health-label">Dead</div>
+                            </div>
+                        </div>
+                        
+                        <div class="health-chart">
+                            <canvas id="health-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Density Map Results -->
+                    <div class="result-section" id="density-results">
+                        <h3>Density Map</h3>
+                        <div class="density-container">
+                            <div class="density-map" id="density-map">
+                                <canvas id="density-canvas"></canvas>
+                            </div>
+                            <div class="density-legend">
+                                <h4>Density Legend</h4>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background: #2ecc71;"></span>
+                                    <span class="legend-label">Low (0-25%)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background: #f1c40f;"></span>
+                                    <span class="legend-label">Medium (25-50%)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background: #e74c3c;"></span>
+                                    <span class="legend-label">High (50-100%)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="export-section">
+                    <h3>Export Results</h3>
+                    <div class="export-options">
+                        <button class="btn btn-primary export-btn" data-format="csv">
+                            <i class="fas fa-file-csv"></i> CSV
+                        </button>
+                        <button class="btn btn-primary export-btn" data-format="json">
+                            <i class="fas fa-file-code"></i> JSON
+                        </button>
+                        <button class="btn btn-primary export-btn" data-format="pdf">
+                            <i class="fas fa-file-pdf"></i> PDF Report
+                        </button>
+                        <button class="btn btn-primary export-btn" data-format="image">
+                            <i class="fas fa-image"></i> Image
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Sign In</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Camera Modal -->
+    <div class="modal" id="camera-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Camera Capture</h2>
+            <div class="camera-preview">
+                <video id="modal-camera-feed" autoplay playsinline></video>
+            </div>
+            <div class="camera-controls">
+                <button class="btn btn-primary" id="modal-capture-btn">
+                    <i class="fas fa-camera"></i> Capture Photo
+                </button>
+                <button class="btn btn-secondary" id="modal-stop-btn">
+                    <i class="fas fa-stop"></i> Stop Camera
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.15.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="full.js"></script>
+</body>
+</html>
